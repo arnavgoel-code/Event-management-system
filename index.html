@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(20, 25, 20, 0.65);
+            --primary: #4a4a4a;
+            --primary-hover: #5c5c5c;
+            --accent: #86efac; /* Soft green accent */
+            --text-main: #f0f0f0;
+            --text-muted: #a3a3a3;
+            --border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(rgba(5, 10, 5, 0.75), rgba(5, 5, 5, 0.9)),
+                url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #e2e8f0, #86efac);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 1.15rem;
+            font-weight: 400;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+            gap: 2.5rem;
+        }
+
+        .glass-panel {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.7);
+            animation: fadeIn 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.03), transparent);
+            transform: skewX(-25deg);
+            animation: shine 6s infinite;
+        }
+
+        @keyframes shine {
+            100% { left: 200%; }
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(134, 239, 172, 0.15);
+            background: rgba(10, 15, 10, 0.8);
+        }
+
+        button.btn {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.8), rgba(21, 128, 61, 0.8));
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        button.btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.9), rgba(21, 128, 61, 0.9));
+            box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.5), 0 0 15px rgba(134, 239, 172, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .filter-input {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        .filter-input:focus {
+            text-align: left;
+            border-color: var(--accent);
+        }
+
+        /* Events Section */
+        .events-section {
+            width: 100%;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            align-content: start;
+        }
+
+        .event-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            text-align: left;
+        }
+
+        .event-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(30, 35, 30, 0.85);
+            border-color: rgba(134, 239, 172, 0.3);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.8);
+        }
+
+        .event-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #f8fafc;
+            padding-right: 2rem;
+        }
+
+        .event-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .event-detail svg {
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 0.2rem;
+        }
+
+        .delete-btn:hover {
+            color: #ef4444;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .empty-state {
+            color: #cbd5e1;
+            grid-column: 1/-1;
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 1.2rem;
+            font-weight: 400;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Event Management System</h1>
+        <p>Organize, track, and manage your upcoming events with elegance.</p>
+    </header>
+
+    <main>
+        <!-- Form Section -->
+        <section class="glass-panel">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem; text-align: center; font-weight: 600;">Create New Event</h2>
+            <form id="eventForm">
+                <div class="form-group">
+                    <label for="eventName">Event Name</label>
+                    <input type="text" id="eventName" name="name" required placeholder="e.g. Mountain Retreat">
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventDate">Date & Time</label>
+                    <input type="datetime-local" id="eventDate" name="date" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventDuration">Duration (Days)</label>
+                        <input type="number" id="eventDuration" name="duration" min="1" required placeholder="e.g. 3">
+                    </div>
+                    <div class="form-group">
+                        <label for="eventPrice">Price Bracket</label>
+                        <input type="text" id="eventPrice" name="price" required placeholder="e.g. $150 or Free">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="eventLocation">Location</label>
+                    <input type="text" id="eventLocation" name="location" required placeholder="e.g. Grand Ballroom or Online">
+                </div>
+                <button type="submit" class="btn">Add Event</button>
+            </form>
+        </section>
+
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <input type="text" id="searchInput" class="filter-input" placeholder="Search events by name or location...">
+        </section>
+
+        <!-- Events List Section -->
+        <section class="events-section">
+            <div class="events-grid" id="eventsContainer">
+                <!-- Event cards will be dynamically injected here -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let allEvents = [];
+
+        document.addEventListener('DOMContentLoaded', fetchEvents);
+
+        const eventForm = document.getElementById('eventForm');
+        eventForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new URLSearchParams();
+            formData.append('name', document.getElementById('eventName').value);
+            formData.append('date', document.getElementById('eventDate').value);
+            formData.append('duration', document.getElementById('eventDuration').value + ' Days');
+            formData.append('price', document.getElementById('eventPrice').value);
+            formData.append('location', document.getElementById('eventLocation').value);
+
+            try {
+                const response = await fetch('/api/events', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData.toString()
+                });
+                
+                if (response.ok) {
+                    eventForm.reset();
+                    fetchEvents();
+                } else {
+                    alert('Failed to add event');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            renderEvents(term);
+        });
+
+        async function fetchEvents() {
+            try {
+                const response = await fetch('/api/events');
+                allEvents = await response.json();
+                renderEvents(document.getElementById('searchInput').value.toLowerCase());
+            } catch (error) {
+                console.error('Error fetching events:', error);
+            }
+        }
+        
+        async function deleteEvent(id) {
+            if(confirm("Are you sure you want to delete this event?")) {
+                try {
+                    const response = await fetch('/api/events?id=' + id, {
+                        method: 'DELETE'
+                    });
+                    if(response.ok) {
+                        fetchEvents(); 
+                    } else {
+                        alert('Failed to delete event');
+                    }
+                } catch(error) {
+                    console.error('Error deleting event:', error);
+                }
+            }
+        }
+
+        function renderEvents(filterTerm = '') {
+            const container = document.getElementById('eventsContainer');
+            container.innerHTML = '';
+            
+            const filteredEvents = allEvents.filter(event => 
+                event.name.toLowerCase().includes(filterTerm) || 
+                event.location.toLowerCase().includes(filterTerm) ||
+                (event.price && event.price.toLowerCase().includes(filterTerm))
+            );
+
+            if (filteredEvents.length === 0) {
+                if(allEvents.length === 0) {
+                    container.innerHTML = `<p class="empty-state">No events scheduled yet. Add one above.</p>`;
+                } else {
+                    container.innerHTML = `<p class="empty-state">No events matched your search.</p>`;
+                }
+                return;
+            }
+
+            [...filteredEvents].reverse().forEach(event => {
+                const card = document.createElement('div');
+                card.className = 'event-card';
+                
+                const dateObj = new Date(event.date);
+                const formattedDate = dateObj.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+                card.innerHTML = `
+                    <button class="delete-btn" onclick="deleteEvent('${escapeHtml(event.id)}')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                    <div class="event-title">${escapeHtml(event.name)}</div>
+                    
+                    <div class="event-detail">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        <span>${formattedDate}</span>
+                    </div>
+
+                    <div class="event-detail">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span>Duration: ${escapeHtml(event.duration || 'N/A')}</span>
+                    </div>
+
+                    <div class="event-detail">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        <span>Price: ${escapeHtml(event.price || 'N/A')}</span>
+                    </div>
+
+                    <div class="event-detail">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        <span>${escapeHtml(event.location)}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe ? unsafe
+                 .replace(/&/g, "&amp;")
+                 .replace(/</g, "&lt;")
+                 .replace(/>/g, "&gt;")
+                 .replace(/"/g, "&quot;")
+                 .replace(/'/g, "&#039;") : "";
+        }
+    </script>
+</body>
+</html>
